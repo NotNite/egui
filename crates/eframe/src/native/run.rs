@@ -29,9 +29,14 @@ const INVISIBLE_WINDOW_REPAINT_INTERVAL: Duration = Duration::from_millis(100);
 fn create_event_loop(native_options: &mut epi::NativeOptions) -> Result<EventLoop<UserEvent>> {
     #[cfg(target_os = "android")]
     use winit::platform::android::EventLoopBuilderExtAndroid as _;
+    #[cfg(target_os = "windows")]
+    use winit::platform::windows::EventLoopBuilderExtWindows as _;
 
     profiling::function_scope!();
     let mut builder = winit::event_loop::EventLoop::with_user_event();
+
+    #[cfg(target_os = "windows")]
+    let mut builder = builder.with_any_thread(true);
 
     #[cfg(target_os = "android")]
     let mut builder =
